@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width:1100px;margin:0 auto;padding:2rem;">
+  <div class="page-header">
+    <h1>Participant Dashboard</h1>
+    <p>Welcome back, {{ session.full_name }}. Manage your event passes and results.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">My Registrations</h2>
+      <a href="{{ url_for('events') }}" class="btn btn-primary btn-sm">Browse Events</a>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Pass ID</th><th>Event</th><th>Date</th><th>Venue</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for r in registrations %}
+          <tr>
+            <td><strong>{{ r.reg_number }}</strong></td>
+            <td><a href="{{ url_for('event_detail', event_id=r.event_id) }}" style="color:var(--text);">{{ r.title }}</a></td>
+            <td>{{ format_date(r.event_date) }}</td>
+            <td>{{ r.venue or 'TBA' }}</td>
+            <td><span class="badge badge-info">{{ r.status }}</span></td>
+            <td style="display:flex;gap:.5rem;">
+              <a href="{{ url_for('entry_pass', reg_id=r.id) }}" class="btn btn-outline btn-sm">Pass</a>
+              {% if r.status != 'cancelled' %}
+              <form method="POST" action="{{ url_for('cancel_registration', reg_id=r.id) }}">
+                <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="color:var(--muted);text-align:center;">No registrations yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom:1rem;">My Results & Scores</h2>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Event</th><th>Rank</th><th>Score</th><th>Remarks</th></tr></thead>
+        <tbody>
+          {% for res in results %}
+          <tr><td>{{ res.title }}</td><td>#{{ res.rank }}</td><td>{{ res.score }}</td><td>{{ res.remarks or '-' }}</td></tr>
+          {% else %}
+          <tr><td colspan="4" style="color:var(--muted);text-align:center;">No results published yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if announcements %}
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom:1rem;">Campus Announcements</h2>
+    {% for a in announcements %}
+    <div style="padding:.75rem 0;border-bottom:1px solid var(--border);">
+      <strong>{{ a.title }}</strong>
+      <p style="color:var(--muted);font-size:.9rem;margin-top:4px;">{{ a.message }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

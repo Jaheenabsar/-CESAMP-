@@ -1,0 +1,6 @@
+{
+  "name": "Campus ESAMP",
+  "description": "College Event Management System with role-based dashboards, event registration, digital entry passes, and GitHub-ready Python Flask project export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

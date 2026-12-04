@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width:900px;margin:0 auto;padding:2rem;">
+  <img src="{{ url_for('static', filename='images/' ~ img) }}" alt="{{ ev.title }}" style="width:100%;height:320px;object-fit:cover;border-radius:16px;">
+  <div class="event-category" style="margin-top:1.5rem;">{{ ev.cat_name or 'General' }}</div>
+  <h1 style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;margin:.4rem 0 1rem;">{{ ev.title }}</h1>
+  <div class="event-meta" style="margin-bottom:1rem;">
+    <span><i class="fas fa-calendar"></i> {{ format_date(ev.event_date) }}</span>
+    <span><i class="fas fa-map-marker-alt"></i> {{ ev.venue or 'TBA' }}</span>
+    <span><i class="fas fa-user"></i> {{ ev.org_name or 'Organizer' }}</span>
+  </div>
+  <p style="color:var(--muted);line-height:1.7;">{{ ev.description }}</p>
+  <div class="card" style="margin-top:1.5rem;display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <div style="color:var(--accent);font-weight:700;font-size:1.2rem;">{{ ('₹' ~ ev.fees) if ev.fees > 0 else 'FREE' }}</div>
+      <div style="color:var(--muted);font-size:.85rem;">{{ ev.reg_count }}/{{ ev.max_participants }} registered</div>
+    </div>
+    {% if session.user_id %}<span style="color:var(--muted);font-size:.85rem;">Registration: next stage of the port</span>
+    {% else %}<a href="{{ url_for('login') }}" class="btn btn-primary">Login to Register</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

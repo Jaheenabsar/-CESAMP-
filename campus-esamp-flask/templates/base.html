@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ (page_title ~ ' | ' ~ SITE_NAME) if page_title else SITE_NAME }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+    <a href="{{ url_for('index') }}" class="navbar-brand">
+        <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+        <span class="brand-text">C<span>ESAMP</span></span>
+    </a>
+    {% if not session.user_id %}
+    <div class="nav-links">
+        <a href="{{ url_for('index') }}" class="nav-link {{ 'active' if request.endpoint=='index' else '' }}">Home</a>
+        <a href="{{ url_for('events') }}" class="nav-link">Events</a>
+    </div>
+    <div class="nav-right">
+        <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Register</a>
+    </div>
+    {% else %}
+    <div class="nav-links">
+        <a href="{{ url_for('events') }}" class="nav-link">Browse Events</a>
+        {% if session.role=='admin' %}<a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin Panel</a>
+        {% elif session.role=='organizer' %}<a href="{{ url_for('organizer_dashboard') }}" class="nav-link">Organizer Panel</a>
+        {% elif session.role=='faculty' %}<a href="{{ url_for('faculty_dashboard') }}" class="nav-link">Faculty Panel</a>
+        {% elif session.role=='judge' %}<a href="{{ url_for('judge_dashboard') }}" class="nav-link">Judge Panel</a>
+        {% else %}<a href="{{ url_for('participant_dashboard') }}" class="nav-link">My Dashboard</a>{% endif %}
+    </div>
+    <div class="nav-right">
+        <div style="position:relative;">
+            <button class="notif-btn" onclick="toggleNotif()">
+                <i class="fas fa-bell"></i>
+                {% if unread_count > 0 %}<span class="notif-badge">{{ unread_count }}</span>{% endif %}
+            </button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">Notifications
+                    {% if unread_count > 0 %}<small style="color:var(--muted);font-weight:400"> ({{ unread_count }} new)</small>{% endif %}
+                </div>
+                {% if not notifications %}
+                <div class="notif-item" style="color:var(--muted)">No new notifications</div>
+                {% else %}{% for n in notifications %}
+                <div class="notif-item">
+                    <strong>{{ n.title }}</strong>
+                    <p>{{ n.message }}</p>
+                    <p style="margin-top:4px;">{{ time_ago(n.created_at) }}</p>
+                </div>
+                {% endfor %}{% endif %}
+                <div style="padding:10px 16px;">
+                    <a href="{{ url_for('notifications') }}" style="color:var(--primary);font-size:0.85rem;">View all</a>
+                    <a href="{{ url_for('mark_read') }}" style="color:var(--muted);font-size:0.85rem;float:right;">Mark all read</a>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar">{{ session.full_name[0]|upper }}</div>
+            <div>
+                <div style="font-size:0.85rem;font-weight:600;">{{ session.full_name }}</div>
+                <div style="font-size:0.75rem;color:var(--accent);text-transform:capitalize;">{{ session.role }}</div>
+            </div>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+    {% endif %}
+</nav>
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}
+<div class="alert alert-{{ cat }}" style="max-width:900px;margin:1rem auto;">{{ m }}</div>
+{% endfor %}{% endwith %}
+<script>
+function toggleNotif(){document.getElementById('notifDropdown').classList.toggle('show');}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.notif-btn')&&!e.target.closest('#notifDropdown')){
+    var d=document.getElementById('notifDropdown'); if(d) d.classList.remove('show');}
+});
+</script>
+
+{% block content %}{% endblock %}
+
+<footer style="background:var(--dark2);border-top:1px solid var(--border);padding:2rem;text-align:center;margin-top:4rem;">
+    <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;margin-bottom:0.5rem;">C<span style="color:var(--accent)">ESAMP</span></div>
+    <p style="color:var(--muted);font-size:0.85rem;">&copy; {{ now_year }} CESAMP. All rights reserved.</p>
+    <div style="display:flex;justify-content:center;gap:1rem;margin-top:1rem;">
+        <a href="{{ url_for('events') }}" style="color:var(--muted);font-size:0.85rem;text-decoration:none;">Events</a>
+        <a href="{{ url_for('login') }}" style="color:var(--muted);font-size:0.85rem;text-decoration:none;">Login</a>
+        <a href="{{ url_for('register') }}" style="color:var(--muted);font-size:0.85rem;text-decoration:none;">Register</a>
+    </div>
+</footer>
+</body>
+</html>

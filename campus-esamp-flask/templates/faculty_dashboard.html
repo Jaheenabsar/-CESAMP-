@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width:1200px;margin:0 auto;padding:2rem;">
+  <div class="page-header">
+    <h1>Faculty Coordinator Panel</h1>
+    <p>Approve event proposals, assign judges, and post campus announcements.</p>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom:1rem;">Event Proposals & Schedule</h2>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Title</th><th>Organizer</th><th>Date</th><th>Status</th><th>Review</th><th>Assign Judge</th></tr></thead>
+        <tbody>
+          {% for e in events %}
+          <tr>
+            <td>{{ e.title }}</td>
+            <td>{{ e.org_name or 'N/A' }}</td>
+            <td>{{ format_date(e.event_date) }}</td>
+            <td><span class="badge badge-warning">{{ e.status }}</span></td>
+            <td style="display:flex;gap:.5rem;">
+              <form method="POST" action="{{ url_for('faculty_review_event', event_id=e.id) }}">
+                <input type="hidden" name="status" value="active">
+                <button class="btn btn-success btn-sm">Approve</button>
+              </form>
+              <form method="POST" action="{{ url_for('faculty_review_event', event_id=e.id) }}">
+                <input type="hidden" name="status" value="cancelled">
+                <button class="btn btn-danger btn-sm">Reject</button>
+              </form>
+            </td>
+            <td>
+              <form method="POST" action="{{ url_for('assign_judge', event_id=e.id) }}" style="display:flex;gap:.5rem;">
+                <select name="judge_id" style="width:150px;">
+                  {% for j in judges %}<option value="{{ j.id }}">{{ j.full_name }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-outline btn-sm">Assign</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom:1rem;">Post Announcement</h2>
+    <form method="POST" action="{{ url_for('post_announcement') }}" style="display:grid;gap:.75rem;">
+      <input type="text" name="title" placeholder="Announcement title" required>
+      <select name="target_role" style="max-width:220px;">
+        <option value="all">All Users</option>
+        <option value="participant">Participants</option>
+        <option value="organizer">Organizers</option>
+      </select>
+      <textarea name="message" placeholder="Message..." required></textarea>
+      <button class="btn btn-primary" style="width:fit-content;">Publish Announcement</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

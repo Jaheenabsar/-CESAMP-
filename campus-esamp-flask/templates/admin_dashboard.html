@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width:1200px;margin:0 auto;padding:2rem;">
+  <div class="page-header">
+    <h1>Admin Control Center</h1>
+    <p>Approve accounts, manage event categories, and feature campus highlights.</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card purple"><div class="stat-number">{{ stats.users }}</div><div class="stat-label">Total Users</div></div>
+    <div class="stat-card pink"><div class="stat-number">{{ stats.pending_users }}</div><div class="stat-label">Pending Approvals</div></div>
+    <div class="stat-card blue"><div class="stat-number">{{ stats.events }}</div><div class="stat-label">Total Events</div></div>
+    <div class="stat-card green"><div class="stat-number">{{ stats.registrations }}</div><div class="stat-label">Registrations</div></div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom:1rem;">User Accounts</h2>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Approved</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{ u.full_name }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.role }}</td>
+            <td>{{ 'Yes' if u.is_approved else 'Pending' }}</td>
+            <td style="display:flex;gap:.5rem;">
+              {% if not u.is_approved %}
+              <form method="POST" action="{{ url_for('admin_approve_user', user_id=u.id) }}">
+                <button class="btn btn-success btn-sm">Approve</button>
+              </form>
+              {% endif %}
+              <form method="POST" action="{{ url_for('admin_toggle_user', user_id=u.id) }}">
+                <button class="btn btn-outline btn-sm">{{ 'Deactivate' if u.is_active else 'Activate' }}</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom:1rem;">Events & Featured Status</h2>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Title</th><th>Status</th><th>Featured</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for e in events %}
+          <tr>
+            <td>{{ e.title }}</td>
+            <td>{{ e.status }}</td>
+            <td>{{ 'Featured' if e.is_featured else 'Standard' }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin_toggle_feature', event_id=e.id) }}">
+                <button class="btn btn-outline btn-sm">Toggle Featured</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom:1rem;">Add Event Category</h2>
+    <form method="POST" action="{{ url_for('admin_create_category') }}" class="form-grid-3">
+      <input type="text" name="name" placeholder="Category Name" required>
+      <input type="text" name="color" value="#6c63ff" placeholder="#6c63ff">
+      <button class="btn btn-primary">Add Category</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

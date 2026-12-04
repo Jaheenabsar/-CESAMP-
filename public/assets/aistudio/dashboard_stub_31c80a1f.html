@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width:700px;margin:4rem auto;padding:0 2rem;">
+  <div class="card" style="padding:2.5rem;text-align:center;">
+    <div style="font-size:3rem;">🚧</div>
+    <h1 style="font-family:'Syne',sans-serif;font-weight:800;margin:1rem 0 .5rem;">{{ role_name }} Dashboard</h1>
+    <p style="color:var(--muted);">Welcome, {{ session.full_name }}! Login works. This panel is the next stage of the Flask port.</p>
+  </div>
+</div>
+{% endblock %}

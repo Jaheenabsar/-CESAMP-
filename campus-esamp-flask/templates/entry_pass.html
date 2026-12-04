@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width:600px;margin:3rem auto;padding:0 1.5rem;">
+  <div class="card" style="padding:2rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:1rem;margin-bottom:1.5rem;">
+      <div>
+        <div class="event-category">Official Entry Pass</div>
+        <h1 style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-top:4px;">{{ reg.title }}</h1>
+      </div>
+      <span class="badge badge-success">{{ reg.status|upper }}</span>
+    </div>
+    <div style="display:grid;gap:.75rem;font-size:.95rem;">
+      <div><span style="color:var(--muted);">Pass ID:</span> <strong>{{ reg.reg_number }}</strong></div>
+      <div><span style="color:var(--muted);">Participant:</span> {{ reg.full_name }} ({{ reg.email }})</div>
+      <div><span style="color:var(--muted);">Department:</span> {{ reg.department or 'N/A' }}</div>
+      <div><span style="color:var(--muted);">Date:</span> {{ format_date(reg.event_date) }}</div>
+      <div><span style="color:var(--muted);">Venue:</span> {{ reg.venue or 'TBA' }}</div>
+      <div><span style="color:var(--muted);">Payment:</span> {{ reg.payment_status|upper }}</div>
+    </div>
+    <div style="margin-top:2rem;display:flex;gap:1rem;">
+      <button onclick="window.print()" class="btn btn-primary">Print Pass</button>
+      <a href="{{ url_for('participant_dashboard') }}" class="btn btn-outline">Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
